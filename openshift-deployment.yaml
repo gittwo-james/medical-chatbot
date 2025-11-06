@@ -1,0 +1,41 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: medichat
+  labels:
+    app: medichat
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: medichat
+  template:
+    metadata:
+      labels:
+        app: medichat
+    spec:
+      containers:
+      - name: medichat
+        image: docker.io/<YOUR-DOCKERHUB-USERNAME>/medichat:latest
+        ports:
+        - containerPort: 80
+          protocol: TCP
+        resources:
+          requests:
+            memory: "128Mi"
+            cpu: "100m"
+          limits:
+            memory: "256Mi"
+            cpu: "200m"
+        livenessProbe:
+          httpGet:
+            path: /health
+            port: 80
+          initialDelaySeconds: 30
+          periodSeconds: 10
+        readinessProbe:
+          httpGet:
+            path: /health
+            port: 80
+          initialDelaySeconds: 5
+          periodSeconds: 5
